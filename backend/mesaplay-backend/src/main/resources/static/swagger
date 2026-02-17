@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="refresh" content="0; url=/swagger-ui/index.html?url=/openapi.yml">
+  <title>Swagger Redirect</title>
+</head>
+<body>
+  <p>Redirecting to <a href="/swagger-ui/index.html?url=/openapi.yml">Swagger UI</a>...</p>
+</body>
+</html>

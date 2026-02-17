@@ -1,0 +1,6 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:mesaplay}
+    username: ${DB_USER:mesaplay_user}
+    password: ${DB_PASSWORD:mesaplay_pass}
+    driver-class-name: org.postgresql.Driver

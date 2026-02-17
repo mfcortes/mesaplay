@@ -1,0 +1,19 @@
+DROP TABLE IF EXISTS cartas;
+
+CREATE TABLE cartas (
+    id BIGSERIAL PRIMARY KEY,
+    codigo VARCHAR(60) NOT NULL UNIQUE,
+    nombre VARCHAR(120) NOT NULL,
+    descripcion_corta VARCHAR(500) NOT NULL,
+    lore VARCHAR(1000) NULL,
+    tipo VARCHAR(40) NOT NULL,
+    rareza VARCHAR(40) NOT NULL,
+    costo INTEGER NOT NULL DEFAULT 0,
+    imagen_url VARCHAR(400) NULL,
+    tags JSONB NOT NULL DEFAULT '[]'::jsonb,
+    stats JSONB NOT NULL DEFAULT '{}'::jsonb,
+    efectos JSONB NOT NULL DEFAULT '[]'::jsonb,
+    activo BOOLEAN NOT NULL DEFAULT true,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

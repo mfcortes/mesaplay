@@ -1,0 +1,1162 @@
+openapi: 3.0.3
+info:
+  title: MESAPLAY API Contract
+  version: 0.1.0
+  description: API contract aligned with current backend implementation.
+servers:
+  - url: http://localhost:8080
+    description: Local development server
+paths:
+  /health:
+    get:
+      tags:
+        - Health
+      summary: Health check endpoint
+      operationId: health
+      responses:
+        "200":
+          description: Service is up
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: OK
+
+  /auth/register:
+    post:
+      tags:
+        - Auth
+      summary: Register a player account
+      operationId: register
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "200":
+          description: Account created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Email already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      tags:
+        - Auth
+      summary: Login with restaurant and nightly code validation
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Invalid credentials or code
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Restaurant not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/forgot-password:
+    post:
+      tags:
+        - Auth
+      summary: Create a password recovery request
+      operationId: forgotPassword
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForgotPasswordRequest"
+      responses:
+        "200":
+          description: Recovery request processed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForgotPasswordResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /restaurantes:
+    get:
+      tags:
+        - Restaurantes
+      summary: List active restaurants
+      operationId: listRestaurantes
+      responses:
+        "200":
+          description: Active restaurants
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RestauranteResponse"
+
+  /restaurantes/{codigoRestaurante}/codigos-noche:
+    post:
+      tags:
+        - Restaurantes
+      summary: Create nightly access code for a restaurant
+      operationId: createCodigoNoche
+      parameters:
+        - name: codigoRestaurante
+          in: path
+          required: true
+          schema:
+            type: string
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCodigoNocheRequest"
+      responses:
+        "201":
+          description: Nightly code created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CodigoNocheResponse"
+        "404":
+          description: Restaurant not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Code duplicated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /restaurantes/{codigoRestaurante}/tipos-carta:
+    get:
+      tags:
+        - Leaders
+      summary: List custom card types for a restaurant
+      operationId: listTiposCarta
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: codigoRestaurante
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Custom card types
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TipoCartaResponse"
+    post:
+      tags:
+        - Leaders
+      summary: Create custom card type for a restaurant
+      operationId: createTipoCarta
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: codigoRestaurante
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TipoCartaRequest"
+      responses:
+        "201":
+          description: Card type created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TipoCartaResponse"
+        "409":
+          description: Duplicated type
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /leaders:
+    post:
+      tags:
+        - Leaders
+      summary: Create leader card with exactly 10 distributed points
+      operationId: createLeader
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CartaLiderCreateRequest"
+      responses:
+        "201":
+          description: Leader created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartaLiderResponse"
+        "409":
+          description: Invalid points distribution
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /leaders/mine:
+    get:
+      tags:
+        - Leaders
+      summary: List my leader cards
+      operationId: listMyLeaders
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: My leaders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CartaLiderResponse"
+
+  /leaders/{liderId}/set:
+    post:
+      tags:
+        - Leaders
+      summary: Add base card to leader set (max 10)
+      operationId: addCardToLeaderSet
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: liderId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LiderSetCartaAddRequest"
+      responses:
+        "201":
+          description: Card added to set
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LiderSetCartaResponse"
+        "409":
+          description: Set conflict (full, duplicate card, duplicate order)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    get:
+      tags:
+        - Leaders
+      summary: List cards in leader set
+      operationId: listLeaderSet
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: liderId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: Leader set cards
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LiderSetCartaResponse"
+
+  /leaders/active-duo:
+    post:
+      tags:
+        - Leaders
+      summary: Select active pair of two leaders for today
+      operationId: selectLeaderDuo
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SelectDuplaLiderRequest"
+      responses:
+        "200":
+          description: Active duo selected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DuplaLiderResponse"
+    get:
+      tags:
+        - Leaders
+      summary: Get active leader duo for today
+      operationId: getLeaderDuoToday
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Active duo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DuplaLiderResponse"
+        "404":
+          description: No active duo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /cartas/{id}/imagenes/generar:
+    post:
+      tags:
+        - Art
+      summary: Generate AI image for card
+      operationId: generateCardImage
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateCartaImagenRequest"
+      responses:
+        "201":
+          description: Image generation executed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartaImagenResponse"
+
+  /cartas/{id}/imagenes:
+    get:
+      tags:
+        - Art
+      summary: List generated images history for card
+      operationId: listCardImages
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: Image history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CartaImagenResponse"
+
+  /restaurantes/{codigoRestaurante}/estetica:
+    get:
+      tags:
+        - Art
+      summary: Get visual style profile for restaurant
+      operationId: getRestaurantStyle
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: codigoRestaurante
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Style profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RestauranteEsteticaResponse"
+    put:
+      tags:
+        - Art
+      summary: Upsert visual style profile for restaurant
+      operationId: upsertRestaurantStyle
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: codigoRestaurante
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RestauranteEsteticaRequest"
+      responses:
+        "200":
+          description: Updated style profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RestauranteEsteticaResponse"
+
+  /cartas:
+    get:
+      tags:
+        - Cartas
+      summary: List cartas
+      operationId: listCartas
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: List of cartas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CartaResponse"
+    post:
+      tags:
+        - Cartas
+      summary: Create carta
+      operationId: createCarta
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CartaCreateRequest"
+      responses:
+        "201":
+          description: Carta created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartaResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Duplicate codigo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /cartas/{id}:
+    get:
+      tags:
+        - Cartas
+      summary: Get carta by id
+      operationId: getCartaById
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/CartaIdPathParam"
+      responses:
+        "200":
+          description: Carta found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartaResponse"
+        "404":
+          description: Carta not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      tags:
+        - Cartas
+      summary: Update carta
+      operationId: updateCarta
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/CartaIdPathParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CartaCreateRequest"
+      responses:
+        "200":
+          description: Carta updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartaResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Carta not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Duplicate codigo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      tags:
+        - Cartas
+      summary: Delete carta
+      operationId: deleteCarta
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/CartaIdPathParam"
+      responses:
+        "204":
+          description: Carta deleted
+        "404":
+          description: Carta not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    CartaIdPathParam:
+      name: id
+      in: path
+      required: true
+      description: Carta ID
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+
+  schemas:
+    CartaCreateRequest:
+      type: object
+      required:
+        - codigo
+        - nombre
+        - descripcionCorta
+        - tipo
+        - rareza
+      properties:
+        codigo:
+          type: string
+          minLength: 1
+          example: CARTA001
+        nombre:
+          type: string
+          minLength: 1
+          example: Fuego Inicial
+        descripcionCorta:
+          type: string
+          minLength: 1
+          example: Ataque basico de fuego
+        lore:
+          type: string
+          nullable: true
+          example: Carta de prueba
+        tipo:
+          type: string
+          minLength: 1
+          example: ATAQUE
+        rareza:
+          type: string
+          minLength: 1
+          example: COMUN
+        costo:
+          type: integer
+          minimum: 0
+          default: 0
+          example: 1
+        imagenUrl:
+          type: string
+          nullable: true
+          example: https://example.com/carta1.png
+        tags:
+          type: string
+          nullable: true
+          description: JSON array serialized as string
+          example: "[\"fuego\",\"inicio\"]"
+        stats:
+          type: string
+          nullable: true
+          description: JSON object serialized as string
+          example: "{\"ataque\":10,\"defensa\":2}"
+        efectos:
+          type: string
+          nullable: true
+          description: JSON array serialized as string
+          example: "[{\"tipo\":\"dano\",\"valor\":10}]"
+        activo:
+          type: boolean
+          default: true
+          example: true
+
+    CartaResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        codigo:
+          type: string
+          example: CARTA001
+        nombre:
+          type: string
+          example: Fuego Inicial
+        descripcionCorta:
+          type: string
+          example: Ataque basico de fuego
+        tipo:
+          type: string
+          example: ATAQUE
+        rareza:
+          type: string
+          example: COMUN
+        costo:
+          type: integer
+          example: 1
+        imagenUrl:
+          type: string
+          nullable: true
+          example: https://example.com/carta1.png
+        tags:
+          type: string
+          example: "[\"fuego\",\"inicio\"]"
+        stats:
+          type: string
+          example: "{\"ataque\":10,\"defensa\":2}"
+        efectos:
+          type: string
+          example: "[{\"tipo\":\"dano\",\"valor\":10}]"
+        activo:
+          type: boolean
+          example: true
+        createdAt:
+          type: string
+          format: date-time
+          example: "2026-02-17T00:16:33.567274"
+
+    ErrorResponse:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        status:
+          type: integer
+          example: 404
+        error:
+          type: string
+          example: Not Found
+        message:
+          type: string
+          example: "Carta no encontrada con id: 999"
+        path:
+          type: string
+          example: /cartas/999
+
+    RegisterRequest:
+      type: object
+      required:
+        - nombre
+        - email
+        - password
+        - restauranteCodigo
+        - codigoNoche
+      properties:
+        nombre:
+          type: string
+          example: Marco
+        email:
+          type: string
+          format: email
+          example: marco@example.com
+        password:
+          type: string
+          example: abc12345
+        restauranteCodigo:
+          type: string
+          example: MUNDOCARTA
+        codigoNoche:
+          type: string
+          example: NOCHE123
+
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+        - restauranteCodigo
+        - codigoNoche
+      properties:
+        email:
+          type: string
+          format: email
+          example: marco@example.com
+        password:
+          type: string
+          example: abc12345
+        restauranteCodigo:
+          type: string
+          example: MUNDOCARTA
+        codigoNoche:
+          type: string
+          example: NOCHE123
+
+    ForgotPasswordRequest:
+      type: object
+      required:
+        - email
+      properties:
+        email:
+          type: string
+          format: email
+          example: marco@example.com
+
+    AuthResponse:
+      type: object
+      properties:
+        usuarioId:
+          type: integer
+          format: int64
+          example: 1
+        nombre:
+          type: string
+          example: Marco
+        email:
+          type: string
+          example: marco@example.com
+        restauranteCodigo:
+          type: string
+          example: MUNDOCARTA
+        restauranteNombre:
+          type: string
+          example: MundoCarta
+        mazoId:
+          type: integer
+          format: int64
+          example: 1
+        mazoNombre:
+          type: string
+          example: Mazo Inicial
+        sessionToken:
+          type: string
+          example: 8f7f4604-d2f2-475e-b436-ec36af3102f4
+
+    ForgotPasswordResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        resetTokenPreview:
+          type: string
+          nullable: true
+
+    RestauranteResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        codigo:
+          type: string
+        nombre:
+          type: string
+
+    CreateCodigoNocheRequest:
+      type: object
+      required:
+        - codigo
+      properties:
+        codigo:
+          type: string
+          example: NOCHE999
+        fechaOperacion:
+          type: string
+          format: date
+          example: "2026-02-18"
+
+    CodigoNocheResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        restauranteCodigo:
+          type: string
+          example: MUNDOCARTA
+        codigo:
+          type: string
+          example: NOCHE999
+        fechaOperacion:
+          type: string
+          format: date
+          example: "2026-02-18"
+        activo:
+          type: boolean
+          example: true
+
+    TipoCartaRequest:
+      type: object
+      required:
+        - codigo
+        - nombre
+      properties:
+        codigo:
+          type: string
+          example: ASESINO
+        nombre:
+          type: string
+          example: Asesino
+        descripcion:
+          type: string
+          example: Tipo veloz orientado a criticos
+
+    TipoCartaResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        restauranteCodigo:
+          type: string
+        codigo:
+          type: string
+        nombre:
+          type: string
+        descripcion:
+          type: string
+          nullable: true
+
+    CartaLiderCreateRequest:
+      type: object
+      required:
+        - restauranteCodigo
+        - tipoCodigo
+        - nombre
+      properties:
+        restauranteCodigo:
+          type: string
+          example: MUNDOCARTA
+        tipoCodigo:
+          type: string
+          example: GUERRERO
+        nombre:
+          type: string
+          example: Capitan Aurora
+        historia:
+          type: string
+          nullable: true
+        puntosAtaque:
+          type: integer
+          minimum: 0
+          example: 3
+        puntosDefensa:
+          type: integer
+          minimum: 0
+          example: 2
+        puntosEnergia:
+          type: integer
+          minimum: 0
+          example: 3
+        puntosControl:
+          type: integer
+          minimum: 0
+          example: 2
+
+    CartaLiderResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        nombre:
+          type: string
+        historia:
+          type: string
+          nullable: true
+        restauranteCodigo:
+          type: string
+        tipoCodigo:
+          type: string
+        tipoNombre:
+          type: string
+        puntosAtaque:
+          type: integer
+        puntosDefensa:
+          type: integer
+        puntosEnergia:
+          type: integer
+        puntosControl:
+          type: integer
+        puntosTotales:
+          type: integer
+        totalCartasSet:
+          type: integer
+
+    LiderSetCartaAddRequest:
+      type: object
+      required:
+        - cartaId
+        - orden
+      properties:
+        cartaId:
+          type: integer
+          format: int64
+        orden:
+          type: integer
+          minimum: 1
+          maximum: 10
+
+    LiderSetCartaResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        cartaId:
+          type: integer
+          format: int64
+        cartaCodigo:
+          type: string
+        cartaNombre:
+          type: string
+        orden:
+          type: integer
+
+    SelectDuplaLiderRequest:
+      type: object
+      required:
+        - liderAId
+        - liderBId
+      properties:
+        liderAId:
+          type: integer
+          format: int64
+        liderBId:
+          type: integer
+          format: int64
+
+    DuplaLiderResponse:
+      type: object
+      properties:
+        fechaOperacion:
+          type: string
+          format: date
+        liderAId:
+          type: integer
+          format: int64
+        liderANombre:
+          type: string
+        liderBId:
+          type: integer
+          format: int64
+        liderBNombre:
+          type: string
+
+    GenerateCartaImagenRequest:
+      type: object
+      required:
+        - restauranteCodigo
+      properties:
+        restauranteCodigo:
+          type: string
+          example: MUNDOCARTA
+        promptCliente:
+          type: string
+          nullable: true
+          example: "Cliente quiere un estilo neón minimalista y elegante"
+        mode:
+          type: string
+          enum: [RASTER_MVP, SVG_SPEC_V1]
+          example: RASTER_MVP
+
+    CartaImagenResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        cartaId:
+          type: integer
+          format: int64
+        version:
+          type: integer
+        mode:
+          type: string
+        status:
+          type: string
+          example: READY
+        provider:
+          type: string
+          example: OPENAI
+        promptCliente:
+          type: string
+          nullable: true
+        promptFinal:
+          type: string
+          nullable: true
+        revisedPrompt:
+          type: string
+          nullable: true
+        imageUrl:
+          type: string
+          nullable: true
+        svgSpecJson:
+          type: string
+          nullable: true
+        errorMessage:
+          type: string
+          nullable: true
+        estimatedCostUsd:
+          type: number
+          format: double
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+
+    RestauranteEsteticaRequest:
+      type: object
+      properties:
+        palette:
+          type: string
+          example: "amber, smoke-blue, brass"
+        mood:
+          type: string
+          example: "minimalista elegante de bar nocturno"
+        referencias:
+          type: string
+          example: "luces tenues, madera oscura, neones suaves"
+        negativePrompt:
+          type: string
+        logoRules:
+          type: string
+        estiloPrincipal:
+          type: string
+          example: "minimal-vector-card"
+
+    RestauranteEsteticaResponse:
+      type: object
+      properties:
+        restauranteCodigo:
+          type: string
+        palette:
+          type: string
+          nullable: true
+        mood:
+          type: string
+          nullable: true
+        referencias:
+          type: string
+          nullable: true
+        negativePrompt:
+          type: string
+          nullable: true
+        logoRules:
+          type: string
+          nullable: true
+        estiloPrincipal:
+          type: string
+          nullable: true

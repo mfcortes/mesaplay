@@ -1,0 +1,21 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Mesaplay Backend (dev)",
+      "request": "launch",
+      "mainClass": "com.example.mesaplay.mesaplay_backend.MesaplayBackendApplication",
+      "projectName": "mesaplay-backend",
+      "cwd": "${workspaceFolder}/backend/mesaplay-backend",
+      "envFile": "${workspaceFolder}/infra/docker/.env",
+      "env": {
+        "DB_HOST": "localhost",
+        "DB_PORT": "5432",
+        "DB_NAME": "mesaplay",
+        "DB_USER": "mesaplay_user",
+        "DB_PASSWORD": "mesaplay_pass"
+      }
+    }
+  ]
+}

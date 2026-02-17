@@ -1,0 +1,44 @@
+spring:
+  application:
+    name: mesaplay-backend
+  profiles:
+    default: dev
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+  flyway:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+info:
+  app:
+    name: MESAPLAY Backend
+    description: Backend base for MESAPLAY
+    version: 0.0.1-SNAPSHOT
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    url: /openapi.yml
+
+app:
+  security:
+    jwt:
+      secret: ${JWT_SECRET:mesaplay-dev-secret-key-change-in-prod-1234567890}
+      expiration-minutes: ${JWT_EXPIRATION_MINUTES:120}
+  art:
+    provider: ${ART_PROVIDER:mock}
+    openai:
+      api-key: ${OPENAI_API_KEY:}
+      model: ${OPENAI_IMAGE_MODEL:gpt-image-1}
